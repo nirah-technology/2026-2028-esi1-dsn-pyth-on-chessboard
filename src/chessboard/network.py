@@ -51,15 +51,16 @@ class RemoteConnection(Thread):
 
             while not self.__stop_event.is_set():
                 message_as_bytes: bytes = self.__client_socket.recv(4096)
+                print(f"Message: {message_as_bytes}")
                 if message_as_bytes:
-                    message: Message = loads(
-                        message_as_bytes.decode()
-                    )  # bytes -> str -> Message
+                    data = loads(message_as_bytes.decode())  # bytes -> str -> Message
+                    message: Message = Message(**data)
 
                     if self.__on_send_message:
                         self.__on_send_message(message)
 
-        except:
+        except Exception as e:
+            print(e)
             self.__client_socket.close()
 
 
@@ -118,14 +119,14 @@ class TcpMessengerServer(Thread):
             try:
                 # Pour chaque utilisateur de la conversation
                 for user in conversation.users_speakers:
-                    if user.username is not message.sender:
+                    if user.username != message.sender:
                         user_connection: Socket = self.__connected_users_cache.get(
                             user.username
                         )
                         # On lui envoie le message
                         user_connection.send(dumps(message.__dict__).encode())
-            except:
-                pass
+            except Exception as e:
+                print(e)
 
 
 class TcpMessengerClient(Thread):
@@ -154,7 +155,9 @@ class TcpMessengerClient(Thread):
         message_as_bytes: bytes = dumps(message.__dict__).encode()
 
         try:
+            print("1")
             self.__socket.send(message_as_bytes)
+            print("2")
         except:
             self.__socket.close()
 
@@ -163,7 +166,8 @@ class TcpMessengerClient(Thread):
             try:
                 received_message_as_bytes: bytes = self.__socket.recv(4096)
                 if received_message_as_bytes:
-                    message: Message = loads(received_message_as_bytes.decode())
+                    data = loads(received_message_as_bytes.decode())
+                    message: Message = Message(**data)
                     print(f"{message.sender}: {message.content}")
 
             except TimeoutError:
