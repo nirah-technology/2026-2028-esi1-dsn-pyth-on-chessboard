@@ -7,12 +7,14 @@ authors = [
     { name = "Nicolas Metivier", email = "nicolas.a.metivier@gmail.com" },
 ]
 requires-python = ">=3.14"
-dependencies = [
-    "pygame>=2.6.1",
-]
+dependencies = ["pygame>=2.6.1"]
 
 [project.scripts]
 chessboard = "chessboard.main:main" # chessboard/main.py:main()
+
+server = "chessboard.network:start_server"
+client = "chessboard.network:start_client"
+
 
 [build-system]
 requires = ["uv_build>=0.12.18,<0.13.0"]
