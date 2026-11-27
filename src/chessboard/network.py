@@ -24,6 +24,35 @@ class Conversation:
     messages: list[Message]
 
 
+
+class RemoteConnection(Thread):
+    def __init__(self, client_socket: Socket, forward_callback: callable):
+        Thread.__init__(self)
+        self.__client_socket: Socket = client_socket
+        self.__forward_callback: callable = forward_callback
+        
+        self.__on_username_set: callable|None = None
+        self.__on_send_message: callable|None = forward_callback
+        self.__on_disconnect: callable|None = None
+        # Stop Event
+
+
+    def run(self):
+        # Récupérer l'username du client. # .recv(...)
+        # self.__on_username_set(...)
+
+        # Dans une boucle (stop_event is not True), il faut récupérer le message du client
+            # data = self.__client_socket.recv(4096)
+            # Convertir le message du client en un objet Python de type Message
+            # message: Message = loads(data.decode()) # bytes -> str -> Message
+            
+            # Si on a bien un message, envoyer le messages aux clients destinaires
+            # self.__on_send_message(message)
+        
+        
+
+
+
 class TcpMessengerServer(Thread):
     def __init__(self, bind_address: str, bind_port: int) -> None:
         Thread.__init__(self, name="tcp-messenger-server-thread")
@@ -45,16 +74,12 @@ class TcpMessengerServer(Thread):
     
         while not self.__stop_event.is_set():
             remote_client_socket, _ = self.__server_socket.accept()
-        
+            
             # Identificaiton du client (username)
             # Démarrer le connexion cliente dans un thread dédié
+            connection: RemoteConnection = RemoteConnection(remote_client_socket, self.__forward)
+            connection.start()
             
-        
-            # Récupérer le message...
-            message: Message = None
-            # Transférer le message.
-            if message:
-                self.__forward(message)
             
 
     def __forward(self, message: Message): 
